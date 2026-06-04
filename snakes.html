@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سلم وحيّة - كازينو الذهب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Cinzel:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #d4af37;
+    --gold-light: #f4d77a;
+    --gold-dark: #8b6914;
+    --felt: #0d4d2c;
+    --felt-dark: #082d19;
+    --cream: #f5e6c8;
+    --p1: #c41e3a;
+    --p2: #1d7fbe;
+  }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: radial-gradient(ellipse at center, #1a4d2e 0%, #062114 70%, #000 100%);
+    min-height: 100vh;
+    color: var(--cream);
+    user-select: none;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 15px;
+    min-height: 100vh;
+  }
+  header {
+    text-align: center;
+    padding: 15px 0;
+    border-bottom: 2px solid var(--gold-dark);
+    margin-bottom: 20px;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .logo {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 6px;
+  }
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--gold);
+    letter-spacing: 4px;
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+  .nav {
+    position: absolute;
+    top: 20px;
+    right: 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav a {
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 0.8rem;
+    padding: 5px 12px;
+    border: 1px solid var(--gold-dark);
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  .nav a:hover { background: var(--gold-dark); color: white; }
+
+  .game-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .game-layout { grid-template-columns: 1fr; }
+  }
+
+  /* الرقعة */
+  .board-frame {
+    background: linear-gradient(135deg, #5a3520, #2c1810);
+    padding: 16px;
+    border-radius: 20px;
+    border: 4px solid var(--gold-dark);
+    box-shadow:
+      0 0 0 2px var(--gold-dark),
+      0 20px 60px rgba(0,0,0,0.8);
+  }
+
+  .board {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    border: 3px solid var(--gold);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+    background: var(--cream);
+  }
+
+  .cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 2px 4px;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: rgba(0,0,0,0.55);
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .cell.c1 { background: linear-gradient(135deg, #fde8d8, #f8d4b0); }
+  .cell.c2 { background: linear-gradient(135deg, #d8f0e2, #b0e0c6); }
+  .cell.c3 { background: linear-gradient(135deg, #f0e0d8, #e2c8b0); }
+  .cell.c4 { background: linear-gradient(135deg, #e0e8f5, #c0d0e8); }
+  .cell.start {
+    background: linear-gradient(135deg, #c8e8c0, #88c878);
+  }
+  .cell.finish {
+    background: linear-gradient(135deg, #ffd700, #d4af37);
+    color: rgba(0,0,0,0.7);
+  }
+  .cell.finish::after {
+    content: '★';
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-size: 1.4rem;
+    color: rgba(139, 0, 0, 0.6);
+  }
+
+  .cell-num {
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+  @media (max-width: 600px) {
+    .cell-num { font-size: 0.65rem; }
+  }
+
+  /* الـ SVG للسلالم والحيات */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* القطع */
+  .pieces-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .player-piece {
+    position: absolute;
+    width: 7%;
+    height: 7%;
+    border-radius: 50%;
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.6);
+    border: 2px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 900;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+  }
+  .player-piece.p1 {
+    background: radial-gradient(circle at 30% 25%, #ff5560, var(--p1) 60%, #8b1a1a);
+  }
+  .player-piece.p2 {
+    background: radial-gradient(circle at 30% 25%, #4ba8df, var(--p2) 60%, #125a8a);
+  }
+  .player-piece.active {
+    box-shadow: 0 0 0 3px var(--gold), 0 3px 12px rgba(212,175,55,0.8);
+    animation: bobActive 1s ease-in-out infinite;
+  }
+  @keyframes bobActive {
+    0%, 100% { transform: translate(-50%, -50%); }
+    50% { transform: translate(-50%, calc(-50% - 5px)); }
+  }
+
+  /* الشريط الجانبي */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .panel {
+    background: linear-gradient(180deg, rgba(0,0,0,0.5), rgba(0,0,0,0.7));
+    border: 2px solid var(--gold-dark);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+    text-align: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--gold-dark);
+  }
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: rgba(0,0,0,0.3);
+    transition: all 0.3s;
+  }
+  .player-row.active {
+    background: rgba(212, 175, 55, 0.15);
+    box-shadow: 0 0 0 2px var(--gold);
+  }
+  .player-token {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .player-token.p1 { background: radial-gradient(circle at 30% 25%, #ff5560, var(--p1) 60%, #8b1a1a); }
+  .player-token.p2 { background: radial-gradient(circle at 30% 25%, #4ba8df, var(--p2) 60%, #125a8a); }
+  .player-info {
+    flex: 1;
+  }
+  .player-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--cream);
+  }
+  .player-pos {
+    font-size: 0.8rem;
+    color: var(--gold);
+  }
+
+  /* الزهر (Dice) */
+  .dice-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .dice {
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(135deg, #f8f8f8, #e0e0e0 60%, #c0c0c0);
+    border-radius: 16px;
+    box-shadow:
+      0 6px 14px rgba(0,0,0,0.5),
+      inset 0 -3px 6px rgba(0,0,0,0.15),
+      inset 0 3px 4px rgba(255,255,255,0.6);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    padding: 12px;
+    gap: 4px;
+  }
+  .dice.rolling {
+    animation: roll 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes roll {
+    0% { transform: rotate(0) scale(1); }
+    25% { transform: rotate(180deg) scale(0.9); }
+    50% { transform: rotate(360deg) scale(1.1); }
+    75% { transform: rotate(540deg) scale(0.95); }
+    100% { transform: rotate(720deg) scale(1); }
+  }
+
+  .pip {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #444, #1a1a1a);
+    box-shadow: inset 0 2px 3px rgba(0,0,0,0.4);
+    opacity: 0;
+  }
+  .pip.show { opacity: 1; }
+
+  .roll-btn {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    padding: 14px 36px;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+    color: #1a1a1a;
+    border: 3px solid var(--gold);
+    border-radius: 30px;
+    cursor: pointer;
+    letter-spacing: 3px;
+    box-shadow: 0 6px 16px rgba(212,175,55,0.5);
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .roll-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(212,175,55,0.7);
+  }
+  .roll-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* السجل */
+  .log {
+    max-height: 200px;
+    overflow-y: auto;
+    font-size: 0.85rem;
+    color: var(--cream);
+  }
+  .log-entry {
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+    opacity: 0;
+    animation: fadeIn 0.4s forwards;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .log-entry.ladder { color: #4ac560; }
+  .log-entry.snake { color: #ff6b6b; }
+  .log-entry.win { color: var(--gold-light); font-weight: 700; }
+  .log::-webkit-scrollbar { width: 4px; }
+  .log::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 2px; }
+
+  /* الأزرار */
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+  }
+  .btn {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 10px 20px;
+    border: 2px solid var(--gold-dark);
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+    color: var(--gold-light);
+    letter-spacing: 2px;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--gold); }
+
+  /* رسالة النهاية */
+  .message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(180deg, rgba(0,0,0,0.95), rgba(0,0,0,0.85));
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 40px 60px;
+    text-align: center;
+    z-index: 200;
+    box-shadow: 0 0 80px rgba(212,175,55,0.8);
+    transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    min-width: 320px;
+  }
+  .message.show { transform: translate(-50%, -50%) scale(1); }
+  .message-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 6px;
+  }
+  .message-title.lose {
+    background: linear-gradient(180deg, #ff6b6b, #8b1a1a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .message-subtitle { color: var(--cream); margin: 10px 0 20px; }
+  .message .btn {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+    color: #1a1a1a;
+    font-size: 1rem;
+    padding: 12px 30px;
+  }
+
+  /* احتفال */
+  @keyframes confetti {
+    0% { transform: translateY(0) rotate(0); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 14px;
+    pointer-events: none;
+    z-index: 150;
+    animation: confetti 3s linear forwards;
+  }
+
+  @media (max-width: 600px) {
+    .logo { font-size: 1.5rem; }
+    .nav { position: static; justify-content: center; margin-top: 10px; }
+    .dice { width: 70px; height: 70px; padding: 10px; gap: 3px; }
+    .player-piece { font-size: 0.6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">SNAKES & LADDERS</div>
+    <div class="subtitle">★ سلّم وحيّة ★</div>
+    <div class="nav">
+      <a href="index.html">بلاك جاك</a>
+      <a href="uno.html">UNO</a>
+      <a href="solitaire.html">سوليتير</a>
+      <a href="dama.html">داما</a>
+      <a href="lobby.html">اللوبي</a>
+    </div>
+  </header>
+
+  <div class="game-layout">
+    <div class="board-frame">
+      <div class="board" id="board">
+        <svg class="overlay" id="overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+        <div class="pieces-layer" id="pieces"></div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="panel">
+        <div class="panel-title">★ اللاعبون ★</div>
+        <div class="player-row" id="row-0">
+          <div class="player-token p1">١</div>
+          <div class="player-info">
+            <div class="player-name">أنت</div>
+            <div class="player-pos">الموقع: <span id="pos-0">1</span></div>
+          </div>
+        </div>
+        <div class="player-row" id="row-1">
+          <div class="player-token p2">٢</div>
+          <div class="player-info">
+            <div class="player-name">الكمبيوتر</div>
+            <div class="player-pos">الموقع: <span id="pos-1">1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel dice-area">
+        <div class="panel-title">★ الزهر ★</div>
+        <div class="dice" id="dice">
+          <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+          <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+          <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+        </div>
+        <button class="roll-btn" id="roll-btn">رمي الزهر</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">★ السجل ★</div>
+        <div class="log" id="log"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="new-btn">لعبة جديدة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="message" id="message">
+  <div class="message-title" id="msg-title"></div>
+  <div class="message-subtitle" id="msg-sub"></div>
+  <button class="btn" onclick="document.getElementById('message').classList.remove('show'); newGame();">لعبة جديدة</button>
+</div>
+
+<script>
+// السلالم والحيّات الكلاسيكية
+const LADDERS = {
+  1: 38, 4: 14, 9: 31, 21: 42, 28: 84,
+  36: 44, 51: 67, 71: 91, 80: 100
+};
+const SNAKES = {
+  17: 7, 54: 34, 62: 19, 64: 60,
+  87: 24, 93: 73, 95: 75, 98: 79
+};
+
+let positions = [1, 1];
+let currentPlayer = 0;
+let gameOver = false;
+let rolling = false;
+
+// الحصول على إحداثيات الخلية بالنسبة لـ SVG (0-1000)
+function cellCenter(num) {
+  // num: 1-100
+  const idx = num - 1;
+  const row = Math.floor(idx / 10);    // 0 = bottom
+  let col = idx % 10;
+  if (row % 2 === 1) col = 9 - col;    // تعكّس الصفوف الفردية
+  // الصف 0 (1-10) في الأسفل = grid row 9 (CSS)
+  const gridRow = 9 - row;
+  const x = (col + 0.5) * 100;
+  const y = (gridRow + 0.5) * 100;
+  return { x, y, gridRow, gridCol: col };
+}
+
+function buildBoard() {
+  const boardEl = document.getElementById('board');
+  // امسح الخلايا الموجودة (لكن خلّي overlay و pieces)
+  Array.from(boardEl.querySelectorAll('.cell')).forEach(c => c.remove());
+
+  // ابني الخلايا من الأعلى (gridRow 0) للأسفل (gridRow 9)
+  // الترقيم: الصف الأخير 1-10 من اليسار، اللي فوقه 20-11 من اليسار
+  // نحن نبني من فوق لتحت بالـ DOM order
+  for (let gridRow = 0; gridRow < 10; gridRow++) {
+    const boardRow = 9 - gridRow; // 0 = bottom, 9 = top
+    for (let gridCol = 0; gridCol < 10; gridCol++) {
+      let num;
+      if (boardRow % 2 === 0) num = boardRow * 10 + gridCol + 1;
+      else num = boardRow * 10 + (10 - gridCol);
+
+      const cell = document.createElement('div');
+      cell.className = 'cell c' + (((gridRow + gridCol) % 4) + 1);
+      if (num === 1) cell.classList.add('start');
+      if (num === 100) cell.classList.add('finish');
+      cell.innerHTML = `<span class="cell-num">${num}</span>`;
+      cell.dataset.num = num;
+      boardEl.appendChild(cell);
+    }
+  }
+}
+
+function drawSnakesAndLadders() {
+  const svg = document.getElementById('overlay');
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="ladder-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#d4a373"/>
+        <stop offset="100%" stop-color="#8b5a2b"/>
+      </linearGradient>
+      <linearGradient id="snake-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4ac560"/>
+        <stop offset="100%" stop-color="#1a6e2a"/>
+      </linearGradient>
+      <filter id="shadow">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+        <feOffset dx="2" dy="3"/>
+        <feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer>
+        <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+  `;
+
+  // السلالم
+  for (const [from, to] of Object.entries(LADDERS)) {
+    const a = cellCenter(parseInt(from));
+    const b = cellCenter(parseInt(to));
+    drawLadder(svg, a, b);
+  }
+
+  // الحيّات
+  for (const [from, to] of Object.entries(SNAKES)) {
+    const a = cellCenter(parseInt(from));
+    const b = cellCenter(parseInt(to));
+    drawSnake(svg, a, b);
+  }
+}
+
+function drawLadder(svg, a, b) {
+  // اتجاه السلم
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.sqrt(dx*dx + dy*dy);
+  const ux = dx / len, uy = dy / len;
+  // متعامد
+  const px = -uy, py = ux;
+  const w = 18; // عرض السلم
+  const x1a = a.x + px*w, y1a = a.y + py*w;
+  const x1b = b.x + px*w, y1b = b.y + py*w;
+  const x2a = a.x - px*w, y2a = a.y - py*w;
+  const x2b = b.x - px*w, y2b = b.y - py*w;
+
+  // الجانبان
+  const ns = 'http://www.w3.org/2000/svg';
+  function rail(x1,y1,x2,y2) {
+    const l = document.createElementNS(ns, 'line');
+    l.setAttribute('x1', x1); l.setAttribute('y1', y1);
+    l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+    l.setAttribute('stroke', 'url(#ladder-grad)');
+    l.setAttribute('stroke-width', '6');
+    l.setAttribute('stroke-linecap', 'round');
+    l.setAttribute('filter', 'url(#shadow)');
+    return l;
+  }
+  svg.appendChild(rail(x1a, y1a, x1b, y1b));
+  svg.appendChild(rail(x2a, y2a, x2b, y2b));
+
+  // الدرجات
+  const rungs = Math.max(3, Math.floor(len / 35));
+  for (let i = 1; i < rungs; i++) {
+    const t = i / rungs;
+    const rx1 = x1a + (x1b - x1a) * t;
+    const ry1 = y1a + (y1b - y1a) * t;
+    const rx2 = x2a + (x2b - x2a) * t;
+    const ry2 = y2a + (y2b - y2a) * t;
+    const r = document.createElementNS(ns, 'line');
+    r.setAttribute('x1', rx1); r.setAttribute('y1', ry1);
+    r.setAttribute('x2', rx2); r.setAttribute('y2', ry2);
+    r.setAttribute('stroke', '#8b5a2b');
+    r.setAttribute('stroke-width', '4');
+    r.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(r);
+  }
+}
+
+function drawSnake(svg, headPos, tailPos) {
+  const ns = 'http://www.w3.org/2000/svg';
+  // الحية تنزل: الرأس فوق (headPos) والذيل تحت (tailPos)
+  // مسار متموّج
+  const dx = tailPos.x - headPos.x;
+  const dy = tailPos.y - headPos.y;
+  const midX = (headPos.x + tailPos.x) / 2;
+  const midY = (headPos.y + tailPos.y) / 2;
+  // ضع تحكّم منحرف لإنشاء منحنى S
+  const offset = 80;
+  const px = -dy, py = dx;
+  const len = Math.sqrt(dx*dx + dy*dy);
+  const oX = (px / len) * offset;
+  const oY = (py / len) * offset;
+
+  const d = `M ${headPos.x} ${headPos.y}
+             Q ${midX + oX} ${midY + oY}, ${midX} ${midY}
+             Q ${midX - oX} ${midY - oY}, ${tailPos.x} ${tailPos.y}`;
+
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', d);
+  path.setAttribute('stroke', 'url(#snake-grad)');
+  path.setAttribute('stroke-width', '14');
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('filter', 'url(#shadow)');
+  svg.appendChild(path);
+
+  // علامات على الجسم
+  const pathInner = document.createElementNS(ns, 'path');
+  pathInner.setAttribute('d', d);
+  pathInner.setAttribute('stroke', '#7ade85');
+  pathInner.setAttribute('stroke-width', '4');
+  pathInner.setAttribute('stroke-dasharray', '6 10');
+  pathInner.setAttribute('fill', 'none');
+  pathInner.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(pathInner);
+
+  // الرأس
+  const head = document.createElementNS(ns, 'circle');
+  head.setAttribute('cx', headPos.x);
+  head.setAttribute('cy', headPos.y);
+  head.setAttribute('r', 14);
+  head.setAttribute('fill', '#2a9d3e');
+  head.setAttribute('stroke', '#1a6e2a');
+  head.setAttribute('stroke-width', '2');
+  head.setAttribute('filter', 'url(#shadow)');
+  svg.appendChild(head);
+
+  // عيون
+  const eye1 = document.createElementNS(ns, 'circle');
+  eye1.setAttribute('cx', headPos.x - 5);
+  eye1.setAttribute('cy', headPos.y - 4);
+  eye1.setAttribute('r', 2.5);
+  eye1.setAttribute('fill', '#ffd700');
+  svg.appendChild(eye1);
+  const eye2 = document.createElementNS(ns, 'circle');
+  eye2.setAttribute('cx', headPos.x + 5);
+  eye2.setAttribute('cy', headPos.y - 4);
+  eye2.setAttribute('r', 2.5);
+  eye2.setAttribute('fill', '#ffd700');
+  svg.appendChild(eye2);
+
+  // لسان
+  const tongue = document.createElementNS(ns, 'path');
+  tongue.setAttribute('d', `M ${headPos.x} ${headPos.y + 4} L ${headPos.x} ${headPos.y + 16} M ${headPos.x - 4} ${headPos.y + 18} L ${headPos.x} ${headPos.y + 14} L ${headPos.x + 4} ${headPos.y + 18}`);
+  tongue.setAttribute('stroke', '#c41e3a');
+  tongue.setAttribute('stroke-width', '2');
+  tongue.setAttribute('fill', 'none');
+  tongue.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(tongue);
+}
+
+function renderPieces() {
+  const layer = document.getElementById('pieces');
+  layer.innerHTML = '';
+  for (let i = 0; i < 2; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'player-piece p' + (i + 1) + (currentPlayer === i && !gameOver ? ' active' : '');
+    const pos = cellCenter(positions[i]);
+    // إذا اللاعبين على نفس الخلية، أزحهم قليلاً
+    const offset = (positions[0] === positions[1]) ? (i === 0 ? -2.5 : 2.5) : 0;
+    piece.style.left = `calc(${pos.x / 10}% + ${offset}%)`;
+    piece.style.top = `${pos.y / 10}%`;
+    piece.style.transform = 'translate(-50%, -50%)';
+    piece.textContent = i + 1;
+    layer.appendChild(piece);
+  }
+
+  // تحديث الـ UI
+  for (let i = 0; i < 2; i++) {
+    document.getElementById('pos-' + i).textContent = positions[i];
+    document.getElementById('row-' + i).classList.toggle('active', currentPlayer === i && !gameOver);
+  }
+}
+
+// أنماط النقاط على الزهر
+const DICE_FACES = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8]
+};
+
+function showDice(n) {
+  const pips = document.querySelectorAll('#dice .pip');
+  pips.forEach((p, i) => {
+    p.classList.toggle('show', DICE_FACES[n].includes(i));
+  });
+}
+
+function addLog(text, cls = '') {
+  const log = document.getElementById('log');
+  const e = document.createElement('div');
+  e.className = 'log-entry ' + cls;
+  e.textContent = text;
+  log.insertBefore(e, log.firstChild);
+  // احتفظ بـ 30 سجل
+  while (log.children.length > 30) log.removeChild(log.lastChild);
+}
+
+async function rollAndMove() {
+  if (rolling || gameOver) return;
+  rolling = true;
+  document.getElementById('roll-btn').disabled = true;
+
+  // تأثير الرمي
+  const dice = document.getElementById('dice');
+  dice.classList.add('rolling');
+  // نقاط عشوائية أثناء الرمي
+  let rollTime = 0;
+  const rollInterval = setInterval(() => {
+    showDice(Math.ceil(Math.random() * 6));
+    rollTime++;
+  }, 80);
+
+  await new Promise(r => setTimeout(r, 700));
+  clearInterval(rollInterval);
+  dice.classList.remove('rolling');
+
+  const roll = Math.ceil(Math.random() * 6);
+  showDice(roll);
+
+  const playerName = currentPlayer === 0 ? 'أنت' : 'الكمبيوتر';
+  addLog(`${playerName}: رمي ${roll}`);
+
+  await new Promise(r => setTimeout(r, 400));
+
+  // تحريك القطعة خطوة خطوة
+  let target = positions[currentPlayer] + roll;
+  if (target > 100) {
+    addLog(`${playerName}: تجاوز 100، يبقى في مكانه`);
+    target = positions[currentPlayer];
+  } else {
+    // تحريك تدريجي
+    for (let i = 0; i < roll; i++) {
+      positions[currentPlayer]++;
+      renderPieces();
+      await new Promise(r => setTimeout(r, 180));
+    }
+    // سلم أو حية؟
+    const pos = positions[currentPlayer];
+    if (LADDERS[pos]) {
+      await new Promise(r => setTimeout(r, 350));
+      addLog(`${playerName}: صعد بالسلم من ${pos} إلى ${LADDERS[pos]}!`, 'ladder');
+      positions[currentPlayer] = LADDERS[pos];
+      renderPieces();
+    } else if (SNAKES[pos]) {
+      await new Promise(r => setTimeout(r, 350));
+      addLog(`${playerName}: نزلت الحيّة من ${pos} إلى ${SNAKES[pos]}!`, 'snake');
+      positions[currentPlayer] = SNAKES[pos];
+      renderPieces();
+    }
+  }
+
+  await new Promise(r => setTimeout(r, 400));
+
+  // فحص الفوز
+  if (positions[currentPlayer] === 100) {
+    gameOver = true;
+    const t = document.getElementById('msg-title');
+    const s = document.getElementById('msg-sub');
+    if (currentPlayer === 0) {
+      t.textContent = 'مبروك! فزت';
+      t.className = 'message-title';
+      s.textContent = 'وصلت إلى ١٠٠ ★';
+      launchConfetti();
+    } else {
+      t.textContent = 'خسرت';
+      t.className = 'message-title lose';
+      s.textContent = 'الكمبيوتر وصل أولاً';
+    }
+    addLog(`${playerName}: فاز باللعبة!`, 'win');
+    document.getElementById('message').classList.add('show');
+    rolling = false;
+    return;
+  }
+
+  // الدور التالي (إلا إذا رمى 6 — هدية)
+  if (roll !== 6) {
+    currentPlayer = (currentPlayer + 1) % 2;
+  } else {
+    addLog(`${playerName}: رمى 6، دور إضافي!`);
+  }
+
+  renderPieces();
+  rolling = false;
+
+  if (!gameOver && currentPlayer === 1) {
+    document.getElementById('roll-btn').disabled = true;
+    setTimeout(rollAndMove, 600);
+  } else if (!gameOver) {
+    document.getElementById('roll-btn').disabled = false;
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#d4af37', '#f4d77a', '#c41e3a', '#1d7fbe', '#2a9d3e'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+function newGame() {
+  positions = [1, 1];
+  currentPlayer = 0;
+  gameOver = false;
+  rolling = false;
+  document.getElementById('log').innerHTML = '';
+  document.getElementById('roll-btn').disabled = false;
+  showDice(1);
+  renderPieces();
+  addLog('بدأت اللعبة! اضغط رمي الزهر');
+}
+
+document.getElementById('roll-btn').onclick = rollAndMove;
+document.getElementById('new-btn').onclick = () => {
+  document.getElementById('message').classList.remove('show');
+  newGame();
+};
+
+// تشغيل
+buildBoard();
+drawSnakesAndLadders();
+newGame();
+</script>
+</body>
+</html>

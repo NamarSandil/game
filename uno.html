@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNO - كازينو الذهب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Cinzel:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #d4af37;
+    --gold-light: #f4d77a;
+    --gold-dark: #8b6914;
+    --felt: #0d4d2c;
+    --felt-dark: #082d19;
+    --cream: #f5e6c8;
+
+    --uno-red: #e63946;
+    --uno-yellow: #ffb703;
+    --uno-green: #2a9d3e;
+    --uno-blue: #1d7fbe;
+    --uno-black: #1a1a1a;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: radial-gradient(ellipse at center, #1a4d2e 0%, #062114 70%, #000 100%);
+    min-height: 100vh;
+    color: var(--cream);
+    user-select: none;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 15px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    text-align: center;
+    padding: 15px 0;
+    border-bottom: 2px solid var(--gold-dark);
+    margin-bottom: 15px;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .logo {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 8px;
+  }
+  .subtitle {
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 4px;
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+  .nav {
+    position: absolute;
+    top: 20px;
+    right: 0;
+    display: flex;
+    gap: 10px;
+  }
+  .nav a {
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border: 1px solid var(--gold-dark);
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  .nav a:hover { background: var(--gold-dark); color: white; }
+
+  /* الطاولة */
+  .table {
+    flex: 1;
+    background: radial-gradient(ellipse at center, #1a6d44 0%, var(--felt) 60%, var(--felt-dark) 100%);
+    border-radius: 30px;
+    border: 8px solid #4a2c14;
+    box-shadow:
+      0 0 0 4px var(--gold-dark),
+      0 0 0 6px #2c1810,
+      0 20px 60px rgba(0,0,0,0.8),
+      inset 0 0 100px rgba(0,0,0,0.4);
+    padding: 20px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 15px;
+    position: relative;
+    min-height: 600px;
+  }
+
+  /* خصوم */
+  .opponents {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .opponent {
+    text-align: center;
+    padding: 10px 16px;
+    background: rgba(0,0,0,0.4);
+    border: 2px solid var(--gold-dark);
+    border-radius: 15px;
+    min-width: 140px;
+    transition: all 0.3s;
+  }
+
+  .opponent.active {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+    transform: translateY(-4px);
+  }
+
+  .opponent-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .opponent-cards {
+    display: flex;
+    justify-content: center;
+    gap: -25px;
+    height: 60px;
+    margin-bottom: 6px;
+  }
+
+  .mini-card {
+    width: 30px;
+    height: 45px;
+    background: linear-gradient(135deg, var(--uno-red), #8b1a1a);
+    border: 2px solid white;
+    border-radius: 5px;
+    margin-right: -22px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  .mini-card::after {
+    content: 'UNO';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-25deg);
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 0.55rem;
+  }
+
+  .opponent-count {
+    font-size: 0.85rem;
+    color: var(--cream);
+  }
+
+  .uno-call {
+    display: inline-block;
+    background: var(--uno-red);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 0.75rem;
+    margin-top: 4px;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* وسط الطاولة */
+  .center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    position: relative;
+  }
+
+  .pile {
+    width: 110px;
+    height: 160px;
+    position: relative;
+  }
+
+  .deck {
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .deck:hover { transform: translateY(-4px); }
+  .deck.disabled { cursor: not-allowed; opacity: 0.6; }
+
+  .pile-label {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+
+  /* بطاقة UNO — تصميم محسّن */
+  .card {
+    width: 110px;
+    height: 160px;
+    border-radius: 14px;
+    position: relative;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 5px solid white;
+  }
+
+  /* الجسم الملوّن مع تدرّج */
+  .card-body {
+    position: absolute;
+    inset: 0;
+    background: inherit;
+  }
+
+  /* لمعان قطري خفيف */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 35%, transparent 65%, rgba(0,0,0,0.15) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* البيضاوي الأبيض المائل */
+  .card-oval {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 130%;
+    height: 60%;
+    background: white;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.05);
+    z-index: 2;
+  }
+
+  /* الرقم/الرمز الكبير */
+  .card-rank {
+    position: relative;
+    z-index: 4;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 3.4rem;
+    line-height: 1;
+    letter-spacing: -2px;
+    -webkit-text-stroke: 2px white;
+    paint-order: stroke fill;
+    filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.35));
+  }
+
+  /* الزوايا */
+  .card-corner-rank {
+    position: absolute;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.05rem;
+    color: white;
+    z-index: 5;
+    line-height: 1;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+  }
+  .card-corner-rank.tl { top: 6px; left: 8px; }
+  .card-corner-rank.br { bottom: 6px; right: 8px; transform: rotate(180deg); }
+
+  /* ألوان مع تدرّج */
+  .card.red { background: radial-gradient(circle at 30% 25%, #ff5560, var(--uno-red) 50%, #a01825 100%); }
+  .card.red .card-rank { color: var(--uno-red); }
+
+  .card.yellow { background: radial-gradient(circle at 30% 25%, #ffd24a, var(--uno-yellow) 50%, #c98a00 100%); }
+  .card.yellow .card-rank { color: #c97e00; }
+
+  .card.green { background: radial-gradient(circle at 30% 25%, #4ac560, var(--uno-green) 50%, #1a6e2a 100%); }
+  .card.green .card-rank { color: var(--uno-green); }
+
+  .card.blue { background: radial-gradient(circle at 30% 25%, #4ba8df, var(--uno-blue) 50%, #125a8a 100%); }
+  .card.blue .card-rank { color: var(--uno-blue); }
+
+  /* البطاقة السوداء (Wild) */
+  .card.black { background: radial-gradient(circle at 30% 25%, #3a3a3a, var(--uno-black) 60%, #000 100%); }
+  .card.black .card-oval { display: none; }
+
+  /* رمز Skip */
+  .symbol-skip {
+    position: relative;
+    z-index: 4;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 7px solid currentColor;
+    filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.35));
+  }
+  .symbol-skip::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -7px;
+    right: -7px;
+    height: 7px;
+    background: currentColor;
+    transform: translateY(-50%) rotate(45deg);
+    border-radius: 4px;
+  }
+
+  /* رمز Reverse */
+  .symbol-reverse {
+    position: relative;
+    z-index: 4;
+    font-size: 3rem;
+    line-height: 1;
+    font-weight: 900;
+    -webkit-text-stroke: 2px white;
+    paint-order: stroke fill;
+    filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.35));
+  }
+
+  /* رمز Draw 2 و Draw 4 — أيقونات بطاقات صغيرة */
+  .symbol-draw {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.35));
+  }
+  .symbol-draw-cards {
+    position: relative;
+    width: 56px;
+    height: 38px;
+  }
+  .mini-c {
+    position: absolute;
+    width: 30px;
+    height: 38px;
+    border-radius: 4px;
+    border: 2px solid currentColor;
+    background: white;
+  }
+  .mini-c.c1 { left: 0; top: 0; transform: rotate(-12deg); }
+  .mini-c.c2 { right: 0; top: 0; transform: rotate(12deg); }
+  .symbol-draw-num {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+    color: white;
+    line-height: 1;
+    -webkit-text-stroke: 2px rgba(0,0,0,0.5);
+    paint-order: stroke fill;
+  }
+
+  /* بطاقة Wild — أربع ربعيات ملوّنة */
+  .wild-quadrants {
+    position: relative;
+    z-index: 4;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 4px white, 0 4px 8px rgba(0,0,0,0.5);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .wild-quadrants > div:nth-child(1) { background: var(--uno-red); }
+  .wild-quadrants > div:nth-child(2) { background: var(--uno-yellow); }
+  .wild-quadrants > div:nth-child(3) { background: var(--uno-blue); }
+  .wild-quadrants > div:nth-child(4) { background: var(--uno-green); }
+
+  /* Wild +4 */
+  .wild4-symbol {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .wild4-cards {
+    position: relative;
+    width: 56px;
+    height: 36px;
+  }
+  .wild4-cards .mini-c {
+    width: 22px;
+    height: 32px;
+    border: 1.5px solid white;
+  }
+  .wild4-cards .mini-c.c1 { background: var(--uno-red); left: 0; top: 0; transform: rotate(-15deg); }
+  .wild4-cards .mini-c.c2 { background: var(--uno-yellow); left: 12px; top: 2px; transform: rotate(-5deg); }
+  .wild4-cards .mini-c.c3 { background: var(--uno-green); left: 24px; top: 2px; transform: rotate(5deg); }
+  .wild4-cards .mini-c.c4 { background: var(--uno-blue); left: 36px; top: 0; transform: rotate(15deg); }
+  .wild4-num {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.7rem;
+    color: white;
+    line-height: 1;
+    -webkit-text-stroke: 2px rgba(0,0,0,0.5);
+    paint-order: stroke fill;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.4));
+  }
+
+  /* ظهر البطاقة — شعار UNO الأصلي */
+  .card-back {
+    width: 110px;
+    height: 160px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 30% 25%, #2a2a2a, var(--uno-black) 60%, #000 100%);
+    border: 5px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .card-back::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 40%);
+  }
+  .card-back-oval {
+    width: 130%;
+    height: 55%;
+    background: var(--uno-red);
+    border-radius: 50%;
+    transform: rotate(-30deg);
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 4px rgba(0,0,0,0.3), inset 0 0 20px rgba(0,0,0,0.3);
+  }
+  .card-back-text {
+    transform: rotate(30deg);
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 2rem;
+    color: var(--uno-yellow);
+    letter-spacing: 2px;
+    -webkit-text-stroke: 1.5px rgba(0,0,0,0.4);
+    paint-order: stroke fill;
+    filter: drop-shadow(1px 2px 0 rgba(0,0,0,0.5));
+  }
+
+  /* مؤشر اللون الحالي */
+  .color-indicator {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 4px solid var(--gold);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+  }
+  .color-indicator.red { background: var(--uno-red); }
+  .color-indicator.yellow { background: var(--uno-yellow); }
+  .color-indicator.green { background: var(--uno-green); }
+  .color-indicator.blue { background: var(--uno-blue); }
+
+  /* مؤشر الاتجاه */
+  .direction {
+    position: absolute;
+    font-size: 2rem;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+  .direction.left { left: 10px; top: 50%; transform: translateY(-50%); }
+  .direction.right { right: 10px; top: 50%; transform: translateY(-50%); }
+
+  /* يد اللاعب */
+  .player-area {
+    background: rgba(0,0,0,0.3);
+    border: 2px solid var(--gold-dark);
+    border-radius: 15px;
+    padding: 15px;
+  }
+
+  .player-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .player-name {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 1rem;
+    letter-spacing: 3px;
+  }
+
+  .player-name.active {
+    color: var(--gold-light);
+    text-shadow: 0 0 12px rgba(212, 175, 55, 0.8);
+  }
+
+  .player-hand {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 10px 5px;
+    min-height: 180px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .player-hand .card {
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .player-hand .card.playable:hover {
+    transform: translateY(-15px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.7), 0 0 20px var(--gold);
+  }
+  .player-hand .card.unplayable {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+  }
+
+  /* أزرار */
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    padding: 15px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 12px 28px;
+    border: 2px solid var(--gold-dark);
+    border-radius: 30px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+    background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+    color: var(--gold-light);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    min-width: 130px;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    box-shadow: 0 6px 20px rgba(212,175,55,0.4);
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+    color: var(--uno-black);
+  }
+  .btn-uno {
+    background: linear-gradient(180deg, var(--uno-red), #8b1a1a);
+    color: var(--gold-light);
+    border-color: var(--uno-red);
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    letter-spacing: 4px;
+  }
+
+  /* اختيار لون */
+  .color-picker {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .color-picker.show { display: flex; }
+  .picker-box {
+    background: linear-gradient(180deg, #1a1a1a, #000);
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 30px 40px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(212,175,55,0.6);
+  }
+  .picker-title {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    letter-spacing: 4px;
+  }
+  .picker-colors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  .color-choice {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 4px solid white;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+  }
+  .color-choice:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(212,175,55,0.8);
+  }
+  .color-choice.red { background: var(--uno-red); }
+  .color-choice.yellow { background: var(--uno-yellow); }
+  .color-choice.green { background: var(--uno-green); }
+  .color-choice.blue { background: var(--uno-blue); }
+
+  /* الرسالة */
+  .message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(180deg, rgba(0,0,0,0.95), rgba(0,0,0,0.85));
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 30px 50px;
+    text-align: center;
+    z-index: 200;
+    box-shadow: 0 0 60px rgba(212,175,55,0.6);
+    transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    min-width: 300px;
+  }
+  .message.show { transform: translate(-50%, -50%) scale(1); }
+  .message-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 4px;
+  }
+  .message-title.lose {
+    background: linear-gradient(180deg, #ff6b6b, #8b1a1a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .message-subtitle {
+    color: var(--cream);
+    margin-top: 10px;
+  }
+  .message .btn { margin-top: 20px; }
+
+  /* اشعارات صغيرة */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: rgba(0,0,0,0.9);
+    border: 2px solid var(--gold);
+    border-radius: 30px;
+    padding: 10px 24px;
+    color: var(--gold-light);
+    font-weight: 700;
+    z-index: 150;
+    transition: transform 0.3s;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 700px) {
+    .logo { font-size: 1.5rem; }
+    .opponent { min-width: 100px; padding: 8px; }
+    .opponent-name { font-size: 0.8rem; }
+    .card, .card-back { width: 75px; height: 110px; border-width: 3px; }
+    .pile { width: 75px; height: 110px; }
+    .card-rank { font-size: 2.2rem; }
+    .card-corner-rank { font-size: 0.8rem; }
+    .symbol-skip { width: 42px; height: 42px; border-width: 5px; }
+    .symbol-skip::after { height: 5px; left: -5px; right: -5px; }
+    .symbol-reverse { font-size: 2rem; }
+    .symbol-draw-cards { width: 40px; height: 28px; }
+    .symbol-draw .mini-c { width: 22px; height: 28px; }
+    .symbol-draw-num { font-size: 1.1rem; }
+    .wild-quadrants { width: 52px; height: 52px; }
+    .wild4-cards { width: 42px; height: 26px; }
+    .wild4-cards .mini-c { width: 16px; height: 24px; }
+    .wild4-cards .mini-c.c2 { left: 9px; }
+    .wild4-cards .mini-c.c3 { left: 18px; }
+    .wild4-cards .mini-c.c4 { left: 26px; }
+    .wild4-num { font-size: 1.2rem; }
+    .card-back-text { font-size: 1.4rem; }
+    .btn { padding: 10px 18px; font-size: 0.85rem; min-width: 100px; }
+    .nav { position: static; justify-content: center; margin-top: 10px; }
+    .player-hand { min-height: 130px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">U N O</div>
+    <div class="subtitle">★ CASINO ROYAL ★</div>
+    <div class="nav">
+      <a href="index.html">بلاك جاك</a>
+      <a href="solitaire.html">سوليتير</a>
+      <a href="dama.html">داما</a>
+      <a href="snakes.html">سلّم وحيّة</a>
+      <a href="lobby.html">اللوبي</a>
+    </div>
+  </header>
+
+  <div class="table">
+    <div class="opponents" id="opponents"></div>
+
+    <div class="center">
+      <div class="direction left" id="dir-left">↻</div>
+      <div>
+        <div class="pile deck" id="deck">
+          <div class="card-back">
+            <div class="card-back-oval">
+              <div class="card-back-text">UNO</div>
+            </div>
+          </div>
+        </div>
+        <div class="pile-label">السحب</div>
+      </div>
+      <div class="color-indicator" id="color-indicator"></div>
+      <div>
+        <div class="pile" id="discard"></div>
+        <div class="pile-label">الرمي</div>
+      </div>
+      <div class="direction right" id="dir-right" style="display:none">↺</div>
+    </div>
+
+    <div class="player-area">
+      <div class="player-header">
+        <div class="player-name" id="player-name">أنت</div>
+        <div style="color: var(--gold); font-size: 0.85rem;">
+          <span id="card-count">0</span> ورقة
+        </div>
+      </div>
+      <div class="player-hand" id="player-hand"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="draw-btn">سحب ورقة</button>
+    <button class="btn" id="pass-btn" style="display:none">تمرير</button>
+    <button class="btn btn-uno" id="uno-btn" style="display:none">UNO!</button>
+    <button class="btn btn-primary" id="new-game-btn">لعبة جديدة</button>
+  </div>
+</div>
+
+<div class="color-picker" id="color-picker">
+  <div class="picker-box">
+    <div class="picker-title">اختر لوناً</div>
+    <div class="picker-colors">
+      <div class="color-choice red" data-color="red"></div>
+      <div class="color-choice yellow" data-color="yellow"></div>
+      <div class="color-choice green" data-color="green"></div>
+      <div class="color-choice blue" data-color="blue"></div>
+    </div>
+  </div>
+</div>
+
+<div class="message" id="message">
+  <div class="message-title" id="message-title"></div>
+  <div class="message-subtitle" id="message-subtitle"></div>
+  <button class="btn btn-primary" onclick="document.getElementById('message').classList.remove('show'); newGame();">جولة جديدة</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS = ['red', 'yellow', 'green', 'blue'];
+const SYMBOLS = {
+  'skip': '⊘',
+  'reverse': '⇄',
+  'draw2': '+2',
+  'wild': 'WILD',
+  'wild4': '+4\nWILD'
+};
+
+let deck = [];
+let discard = [];
+let players = [];      // [human, bot1, bot2, bot3]
+let currentPlayer = 0;
+let direction = 1;
+let currentColor = '';
+let gameOver = false;
+let drewThisTurn = false;
+let unoCalledBy = new Set();
+
+function buildDeck() {
+  const d = [];
+  for (const c of COLORS) {
+    d.push({ color: c, rank: '0' });
+    for (let n = 1; n <= 9; n++) {
+      d.push({ color: c, rank: String(n) });
+      d.push({ color: c, rank: String(n) });
+    }
+    for (const a of ['skip', 'reverse', 'draw2']) {
+      d.push({ color: c, rank: a });
+      d.push({ color: c, rank: a });
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    d.push({ color: 'black', rank: 'wild' });
+    d.push({ color: 'black', rank: 'wild4' });
+  }
+  // خلط
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+
+function newGame() {
+  deck = buildDeck();
+  discard = [];
+  players = [
+    { name: 'أنت', hand: [], isHuman: true },
+    { name: 'منى', hand: [], isHuman: false },
+    { name: 'كريم', hand: [], isHuman: false },
+    { name: 'سارة', hand: [], isHuman: false }
+  ];
+  for (let i = 0; i < 7; i++) {
+    for (const p of players) p.hand.push(deck.pop());
+  }
+  // أول بطاقة (تجنب wild)
+  let first;
+  while (true) {
+    first = deck.pop();
+    if (first.color !== 'black' && !['skip','reverse','draw2'].includes(first.rank)) break;
+    deck.unshift(first);
+  }
+  discard.push(first);
+  currentColor = first.color;
+  currentPlayer = 0;
+  direction = 1;
+  gameOver = false;
+  drewThisTurn = false;
+  unoCalledBy.clear();
+  render();
+}
+
+function getTop() { return discard[discard.length - 1]; }
+
+function canPlay(card) {
+  const top = getTop();
+  if (card.color === 'black') return true;
+  if (card.color === currentColor) return true;
+  if (card.rank === top.rank) return true;
+  return false;
+}
+
+function drawCard(player, n = 1) {
+  for (let i = 0; i < n; i++) {
+    if (deck.length === 0) {
+      // إعادة خلط من الرمي
+      const top = discard.pop();
+      deck = discard;
+      discard = [top];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+    }
+    player.hand.push(deck.pop());
+  }
+  unoCalledBy.delete(players.indexOf(player));
+}
+
+function nextPlayer() {
+  currentPlayer = (currentPlayer + direction + players.length) % players.length;
+}
+
+function playCard(playerIdx, cardIdx, chosenColor = null) {
+  const player = players[playerIdx];
+  const card = player.hand[cardIdx];
+  if (!canPlay(card)) return false;
+
+  player.hand.splice(cardIdx, 1);
+  discard.push(card);
+
+  if (card.color === 'black') {
+    currentColor = chosenColor;
+  } else {
+    currentColor = card.color;
+  }
+
+  // عقوبة UNO إذا لم يقلها
+  if (player.hand.length === 1 && !unoCalledBy.has(playerIdx)) {
+    if (player.isHuman) {
+      toast('نسيت تقول UNO! +2 ورقة');
+      drawCard(player, 2);
+    } else {
+      // البوتات بقولوها دايماً
+      unoCalledBy.add(playerIdx);
+      toast(`${player.name}: UNO!`);
+    }
+  }
+
+  // فوز
+  if (player.hand.length === 0) {
+    endGame(playerIdx);
+    return true;
+  }
+
+  // تأثيرات
+  if (card.rank === 'skip') {
+    nextPlayer(); // تخطي
+    nextPlayer();
+  } else if (card.rank === 'reverse') {
+    direction *= -1;
+    if (players.length === 2) nextPlayer();
+    else nextPlayer();
+  } else if (card.rank === 'draw2') {
+    nextPlayer();
+    drawCard(players[currentPlayer], 2);
+    nextPlayer();
+  } else if (card.rank === 'wild4') {
+    nextPlayer();
+    drawCard(players[currentPlayer], 4);
+    nextPlayer();
+  } else {
+    nextPlayer();
+  }
+
+  drewThisTurn = false;
+  render();
+
+  if (!gameOver && !players[currentPlayer].isHuman) {
+    setTimeout(botTurn, 900);
+  }
+  return true;
+}
+
+function botTurn() {
+  if (gameOver) return;
+  const bot = players[currentPlayer];
+  // إيجاد بطاقة قابلة للعب
+  let playableIdx = -1;
+  // أولوية: ملونة قبل wild
+  for (let i = 0; i < bot.hand.length; i++) {
+    if (canPlay(bot.hand[i]) && bot.hand[i].color !== 'black') {
+      playableIdx = i;
+      break;
+    }
+  }
+  if (playableIdx === -1) {
+    for (let i = 0; i < bot.hand.length; i++) {
+      if (canPlay(bot.hand[i])) { playableIdx = i; break; }
+    }
+  }
+
+  if (playableIdx === -1) {
+    // سحب
+    drawCard(bot, 1);
+    render();
+    setTimeout(() => {
+      const last = bot.hand[bot.hand.length - 1];
+      if (canPlay(last)) {
+        let color = null;
+        if (last.color === 'black') color = pickBotColor(bot);
+        playCard(currentPlayer, bot.hand.length - 1, color);
+      } else {
+        nextPlayer();
+        render();
+        if (!gameOver && !players[currentPlayer].isHuman) setTimeout(botTurn, 900);
+      }
+    }, 700);
+  } else {
+    let color = null;
+    if (bot.hand[playableIdx].color === 'black') color = pickBotColor(bot);
+    playCard(currentPlayer, playableIdx, color);
+  }
+}
+
+function pickBotColor(bot) {
+  const counts = { red: 0, yellow: 0, green: 0, blue: 0 };
+  for (const c of bot.hand) if (c.color !== 'black') counts[c.color]++;
+  let best = 'red', max = -1;
+  for (const k of COLORS) if (counts[k] > max) { max = counts[k]; best = k; }
+  return best;
+}
+
+function endGame(winnerIdx) {
+  gameOver = true;
+  const msg = document.getElementById('message');
+  const t = document.getElementById('message-title');
+  const s = document.getElementById('message-subtitle');
+  if (players[winnerIdx].isHuman) {
+    t.textContent = 'مبروك! فزت';
+    t.className = 'message-title';
+    s.textContent = 'اللعبة لك ★';
+  } else {
+    t.textContent = 'خسرت';
+    t.className = 'message-title lose';
+    s.textContent = `${players[winnerIdx].name} فاز بهذه الجولة`;
+  }
+  msg.classList.add('show');
+}
+
+function renderCard(card, clickable = false, idx = -1) {
+  const playable = clickable && canPlay(card);
+  const cls = clickable ? (playable ? 'playable' : 'unplayable') : '';
+
+  // رمز الزاوية
+  const cornerSymbol = card.rank === 'wild' ? '★' :
+                       card.rank === 'wild4' ? '+4' :
+                       card.rank === 'skip' ? '⊘' :
+                       card.rank === 'reverse' ? '⇄' :
+                       card.rank === 'draw2' ? '+2' : card.rank;
+
+  // محتوى الوسط
+  let centerContent = '';
+
+  if (card.rank === 'wild') {
+    centerContent = `
+      <div class="wild-quadrants">
+        <div></div><div></div><div></div><div></div>
+      </div>
+    `;
+  } else if (card.rank === 'wild4') {
+    centerContent = `
+      <div class="wild4-symbol">
+        <div class="wild4-cards">
+          <div class="mini-c c1"></div>
+          <div class="mini-c c2"></div>
+          <div class="mini-c c3"></div>
+          <div class="mini-c c4"></div>
+        </div>
+        <div class="wild4-num">+4</div>
+      </div>
+    `;
+  } else if (card.rank === 'skip') {
+    centerContent = `<div class="card-oval"></div><div class="symbol-skip"></div>`;
+  } else if (card.rank === 'reverse') {
+    centerContent = `<div class="card-oval"></div><div class="symbol-reverse">⇄</div>`;
+  } else if (card.rank === 'draw2') {
+    centerContent = `
+      <div class="card-oval"></div>
+      <div class="symbol-draw">
+        <div class="symbol-draw-cards">
+          <div class="mini-c c1"></div>
+          <div class="mini-c c2"></div>
+        </div>
+        <div class="symbol-draw-num">+2</div>
+      </div>
+    `;
+  } else {
+    centerContent = `<div class="card-oval"></div><div class="card-rank">${card.rank}</div>`;
+  }
+
+  return `
+    <div class="card ${card.color} ${cls}" ${idx >= 0 ? `data-idx="${idx}"` : ''}>
+      <div class="card-corner-rank tl">${cornerSymbol}</div>
+      ${centerContent}
+      <div class="card-corner-rank br">${cornerSymbol}</div>
+    </div>
+  `;
+}
+
+function render() {
+  // الخصوم
+  const opEl = document.getElementById('opponents');
+  opEl.innerHTML = players.slice(1).map((p, i) => {
+    const actualIdx = i + 1;
+    const isActive = actualIdx === currentPlayer && !gameOver;
+    const showUno = p.hand.length === 1 && unoCalledBy.has(actualIdx);
+    const miniCount = Math.min(p.hand.length, 5);
+    return `
+      <div class="opponent ${isActive ? 'active' : ''}">
+        <div class="opponent-name">${p.name}</div>
+        <div class="opponent-cards">
+          ${Array(miniCount).fill('<div class="mini-card"></div>').join('')}
+        </div>
+        <div class="opponent-count">${p.hand.length} ورقة</div>
+        ${showUno ? '<div class="uno-call">UNO!</div>' : ''}
+      </div>
+    `;
+  }).join('');
+
+  // الرمي
+  document.getElementById('discard').innerHTML = renderCard(getTop());
+
+  // مؤشر اللون
+  const ind = document.getElementById('color-indicator');
+  ind.className = 'color-indicator ' + (currentColor || '');
+
+  // الاتجاه
+  document.getElementById('dir-left').style.display = direction === 1 ? '' : 'none';
+  document.getElementById('dir-right').style.display = direction === -1 ? '' : 'none';
+
+  // يد اللاعب
+  const me = players[0];
+  const handEl = document.getElementById('player-hand');
+  handEl.innerHTML = me.hand.map((c, i) => renderCard(c, currentPlayer === 0 && !gameOver, i)).join('');
+  handEl.querySelectorAll('.card.playable').forEach(el => {
+    el.addEventListener('click', () => onPlayerCardClick(parseInt(el.dataset.idx)));
+  });
+
+  document.getElementById('card-count').textContent = me.hand.length;
+  document.getElementById('player-name').className = currentPlayer === 0 && !gameOver ? 'player-name active' : 'player-name';
+
+  // أزرار
+  document.getElementById('draw-btn').disabled = currentPlayer !== 0 || gameOver || drewThisTurn;
+  const showUno = currentPlayer === 0 && me.hand.length === 2 && hasPlayable(me) && !unoCalledBy.has(0);
+  document.getElementById('uno-btn').style.display = showUno ? '' : 'none';
+  document.getElementById('pass-btn').style.display = drewThisTurn ? '' : 'none';
+}
+
+function hasPlayable(player) {
+  return player.hand.some(c => canPlay(c));
+}
+
+let pendingWildIdx = -1;
+
+function onPlayerCardClick(idx) {
+  if (currentPlayer !== 0 || gameOver) return;
+  const card = players[0].hand[idx];
+  if (!canPlay(card)) return;
+  if (card.color === 'black') {
+    pendingWildIdx = idx;
+    document.getElementById('color-picker').classList.add('show');
+    return;
+  }
+  playCard(0, idx);
+}
+
+document.querySelectorAll('.color-choice').forEach(el => {
+  el.addEventListener('click', () => {
+    const color = el.dataset.color;
+    document.getElementById('color-picker').classList.remove('show');
+    playCard(0, pendingWildIdx, color);
+    pendingWildIdx = -1;
+  });
+});
+
+document.getElementById('deck').addEventListener('click', () => {
+  if (currentPlayer !== 0 || gameOver || drewThisTurn) return;
+  drawCard(players[0], 1);
+  drewThisTurn = true;
+  const last = players[0].hand[players[0].hand.length - 1];
+  render();
+  if (!canPlay(last)) {
+    toast('ما في ورقة بتلعب — اضغط تمرير');
+  } else {
+    toast('بتقدر تلعب الورقة الجديدة');
+  }
+});
+
+document.getElementById('draw-btn').addEventListener('click', () => {
+  document.getElementById('deck').click();
+});
+
+document.getElementById('pass-btn').addEventListener('click', () => {
+  if (!drewThisTurn) return;
+  drewThisTurn = false;
+  nextPlayer();
+  render();
+  if (!gameOver && !players[currentPlayer].isHuman) setTimeout(botTurn, 900);
+});
+
+document.getElementById('uno-btn').addEventListener('click', () => {
+  unoCalledBy.add(0);
+  toast('UNO!');
+  render();
+});
+
+document.getElementById('new-game-btn').addEventListener('click', () => {
+  document.getElementById('message').classList.remove('show');
+  newGame();
+});
+
+function toast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+newGame();
+</script>
+</body>
+</html>

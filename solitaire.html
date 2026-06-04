@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سوليتير - كازينو الذهب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Cinzel:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #d4af37;
+    --gold-light: #f4d77a;
+    --gold-dark: #8b6914;
+    --felt: #0d4d2c;
+    --felt-dark: #082d19;
+    --red: #c41e3a;
+    --black: #1a1a1a;
+    --cream: #f5e6c8;
+  }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: radial-gradient(ellipse at center, #1a4d2e 0%, #062114 70%, #000 100%);
+    min-height: 100vh;
+    color: var(--cream);
+    user-select: none;
+    overflow-x: auto;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 15px;
+    min-height: 100vh;
+  }
+  header {
+    text-align: center;
+    padding: 15px 0;
+    border-bottom: 2px solid var(--gold-dark);
+    margin-bottom: 20px;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .logo {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 8px;
+  }
+  .subtitle {
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 4px;
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+  .nav {
+    position: absolute;
+    top: 20px;
+    right: 10px;
+    display: flex;
+    gap: 8px;
+  }
+  .nav a {
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 0.8rem;
+    padding: 5px 12px;
+    border: 1px solid var(--gold-dark);
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+  .nav a:hover { background: var(--gold-dark); color: white; }
+
+  /* لوحة المعلومات */
+  .info-bar {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(0,0,0,0.4), rgba(0,0,0,0.6));
+    border: 1px solid var(--gold-dark);
+    border-radius: 12px;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .info-item { text-align: center; }
+  .info-label {
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 3px;
+  }
+  .info-value {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--cream);
+    font-family: 'Cinzel', serif;
+  }
+  .info-value.gold { color: var(--gold-light); }
+
+  /* الطاولة */
+  .table {
+    background: radial-gradient(ellipse at center top, #1a6d44 0%, var(--felt) 50%, var(--felt-dark) 100%);
+    border-radius: 30px;
+    border: 8px solid #4a2c14;
+    box-shadow:
+      0 0 0 4px var(--gold-dark),
+      0 0 0 6px #2c1810,
+      0 20px 60px rgba(0,0,0,0.8),
+      inset 0 0 100px rgba(0,0,0,0.3);
+    padding: 25px;
+    min-height: 600px;
+  }
+
+  /* الصف العلوي */
+  .top-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+  }
+
+  /* العمود السفلي */
+  .tableau {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 12px;
+  }
+
+  .pile {
+    min-height: 130px;
+    border-radius: 8px;
+    position: relative;
+  }
+
+  .pile.empty {
+    border: 2px dashed rgba(212, 175, 55, 0.3);
+    background: rgba(0,0,0,0.15);
+  }
+
+  .pile.foundation.empty::after {
+    content: '♠';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.5rem;
+    color: rgba(212, 175, 55, 0.2);
+  }
+  .pile.foundation[data-suit="♥"].empty::after { content: '♥'; }
+  .pile.foundation[data-suit="♦"].empty::after { content: '♦'; }
+  .pile.foundation[data-suit="♣"].empty::after { content: '♣'; }
+
+  .tableau-pile {
+    min-height: 400px;
+    position: relative;
+  }
+  .tableau-pile.empty {
+    height: 130px;
+    border: 2px dashed rgba(212, 175, 55, 0.3);
+    background: rgba(0,0,0,0.15);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* البطاقة */
+  .card {
+    width: 100%;
+    aspect-ratio: 7 / 10;
+    max-width: 100px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    padding: 6px;
+    font-family: 'Cinzel', serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid rgba(0,0,0,0.1);
+  }
+
+  .card.red { color: var(--red); }
+  .card.black { color: var(--black); }
+
+  .card-corner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    font-weight: 900;
+  }
+  .card-corner.bottom {
+    transform: rotate(180deg);
+    align-self: flex-end;
+  }
+  .card-rank { font-size: 1.1rem; }
+  .card-suit-small { font-size: 0.9rem; }
+  .card-suit-large {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.4rem;
+    opacity: 0.9;
+  }
+
+  .card.back {
+    background:
+      repeating-linear-gradient(45deg, #8b0000 0, #8b0000 6px, #6b0000 6px, #6b0000 12px),
+      #8b0000;
+    border: 2px solid var(--gold);
+  }
+  .card.back::after {
+    content: '♠';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    color: var(--gold);
+  }
+
+  .card.selected {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.8), 0 0 0 3px var(--gold);
+    z-index: 50;
+  }
+
+  .card.hint {
+    box-shadow: 0 0 0 3px var(--gold-light), 0 4px 12px rgba(212,175,55,0.6);
+  }
+
+  .card:not(.back):hover { transform: translateY(-3px); }
+
+  /* تكدس بطاقات tableau */
+  .tableau-pile .card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    max-width: 100%;
+  }
+
+  /* أزرار */
+  .controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    padding: 20px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 10px 22px;
+    border: 2px solid var(--gold-dark);
+    border-radius: 30px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+    background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+    color: var(--gold-light);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    min-width: 110px;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    box-shadow: 0 6px 20px rgba(212,175,55,0.4);
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+    color: var(--black);
+  }
+
+  /* الستوك المضيء */
+  .stock-pile.empty {
+    cursor: pointer;
+  }
+  .stock-pile.empty::after {
+    content: '↻';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.5rem;
+    color: rgba(212, 175, 55, 0.4);
+  }
+
+  /* رسالة الفوز */
+  .message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(180deg, rgba(0,0,0,0.95), rgba(0,0,0,0.85));
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 40px 60px;
+    text-align: center;
+    z-index: 200;
+    box-shadow: 0 0 80px rgba(212,175,55,0.8);
+    transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    min-width: 320px;
+  }
+  .message.show { transform: translate(-50%, -50%) scale(1); }
+  .message-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 6px;
+  }
+  .message-subtitle {
+    color: var(--cream);
+    margin: 10px 0 20px;
+    font-size: 1.1rem;
+  }
+
+  /* احتفال */
+  @keyframes confetti {
+    0% { transform: translateY(0) rotate(0); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 14px;
+    pointer-events: none;
+    z-index: 150;
+    animation: confetti 3s linear forwards;
+  }
+
+  @media (max-width: 800px) {
+    .table { padding: 12px; }
+    .top-row, .tableau { gap: 6px; }
+    .card-rank { font-size: 0.85rem; }
+    .card-suit-small { font-size: 0.7rem; }
+    .card-suit-large { font-size: 1.6rem; }
+    .nav { position: static; justify-content: center; margin-top: 8px; }
+    .logo { font-size: 1.6rem; }
+    .pile { min-height: 90px; }
+    .info-value { font-size: 1rem; }
+    .info-label { font-size: 0.6rem; }
+    .pile.foundation.empty::after { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">SOLITAIRE</div>
+    <div class="subtitle">★ KLONDIKE ★</div>
+    <div class="nav">
+      <a href="index.html">بلاك جاك</a>
+      <a href="uno.html">UNO</a>
+      <a href="dama.html">داما</a>
+      <a href="snakes.html">سلّم وحيّة</a>
+      <a href="lobby.html">اللوبي</a>
+    </div>
+  </header>
+
+  <div class="info-bar">
+    <div class="info-item">
+      <div class="info-label">النقاط</div>
+      <div class="info-value gold" id="score">0</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">الحركات</div>
+      <div class="info-value" id="moves">0</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">الوقت</div>
+      <div class="info-value" id="time">00:00</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label">المرور</div>
+      <div class="info-value" id="passes">0</div>
+    </div>
+  </div>
+
+  <div class="table">
+    <div class="top-row">
+      <div class="pile stock-pile" id="stock"></div>
+      <div class="pile waste-pile" id="waste"></div>
+      <div></div>
+      <div class="pile foundation" data-suit="♠" data-idx="0"></div>
+      <div class="pile foundation" data-suit="♥" data-idx="1"></div>
+      <div class="pile foundation" data-suit="♦" data-idx="2"></div>
+      <div class="pile foundation" data-suit="♣" data-idx="3"></div>
+    </div>
+
+    <div class="tableau" id="tableau"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-primary" id="new-btn">لعبة جديدة</button>
+    <button class="btn" id="undo-btn">تراجع</button>
+    <button class="btn" id="hint-btn">تلميح</button>
+    <button class="btn" id="auto-btn">تلقائي</button>
+  </div>
+</div>
+
+<div class="message" id="message">
+  <div class="message-title">مبروك!</div>
+  <div class="message-subtitle" id="message-stats"></div>
+  <button class="btn btn-primary" onclick="document.getElementById('message').classList.remove('show'); newGame();">لعبة جديدة</button>
+</div>
+
+<script>
+const SUITS = [
+  { symbol: '♠', color: 'black' },
+  { symbol: '♥', color: 'red' },
+  { symbol: '♦', color: 'red' },
+  { symbol: '♣', color: 'black' }
+];
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const SUIT_INDEX = { '♠': 0, '♥': 1, '♦': 2, '♣': 3 };
+
+let stock = [];
+let waste = [];
+let foundations = [[], [], [], []];
+let tableau = [[], [], [], [], [], [], []];
+let selected = null; // { source: 'waste'|'foundation:i'|'tableau:i', index: number }
+let moves = 0;
+let score = 0;
+let passes = 0;
+let startTime = 0;
+let timerInterval = null;
+let history = [];
+
+function buildDeck() {
+  const d = [];
+  let id = 0;
+  for (const s of SUITS) {
+    for (const r of RANKS) {
+      d.push({ rank: r, suit: s.symbol, color: s.color, faceUp: false, id: id++ });
+    }
+  }
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+
+function newGame() {
+  const deck = buildDeck();
+  stock = [];
+  waste = [];
+  foundations = [[], [], [], []];
+  tableau = [[], [], [], [], [], [], []];
+  history = [];
+  selected = null;
+  moves = 0;
+  score = 0;
+  passes = 0;
+
+  // توزيع tableau: عمود i فيه i+1 ورقة، الأخيرة مكشوفة
+  for (let col = 0; col < 7; col++) {
+    for (let i = 0; i <= col; i++) {
+      const card = deck.pop();
+      card.faceUp = (i === col);
+      tableau[col].push(card);
+    }
+  }
+  // الباقي للستوك
+  stock = deck;
+  stock.forEach(c => c.faceUp = false);
+
+  startTime = Date.now();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(updateTime, 1000);
+
+  render();
+}
+
+function rankValue(r) { return RANKS.indexOf(r); }
+
+function cardHTML(card, extraClass = '') {
+  if (!card.faceUp) {
+    return `<div class="card back" data-id="${card.id}"></div>`;
+  }
+  return `
+    <div class="card ${card.color} ${extraClass}" data-id="${card.id}">
+      <div class="card-corner">
+        <div class="card-rank">${card.rank}</div>
+        <div class="card-suit-small">${card.suit}</div>
+      </div>
+      <div class="card-suit-large">${card.suit}</div>
+      <div class="card-corner bottom">
+        <div class="card-rank">${card.rank}</div>
+        <div class="card-suit-small">${card.suit}</div>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  // Stock
+  const stockEl = document.getElementById('stock');
+  if (stock.length > 0) {
+    stockEl.innerHTML = cardHTML({ faceUp: false, id: -1 });
+    stockEl.classList.remove('empty');
+  } else {
+    stockEl.innerHTML = '';
+    stockEl.classList.add('empty');
+  }
+
+  // Waste
+  const wasteEl = document.getElementById('waste');
+  if (waste.length > 0) {
+    const top = waste[waste.length - 1];
+    const isSelected = selected && selected.source === 'waste';
+    wasteEl.innerHTML = cardHTML(top, isSelected ? 'selected' : '');
+    wasteEl.classList.remove('empty');
+  } else {
+    wasteEl.innerHTML = '';
+    wasteEl.classList.add('empty');
+  }
+
+  // Foundations
+  document.querySelectorAll('.foundation').forEach(el => {
+    const idx = parseInt(el.dataset.idx);
+    const f = foundations[idx];
+    if (f.length > 0) {
+      const top = f[f.length - 1];
+      const isSel = selected && selected.source === `foundation:${idx}`;
+      el.innerHTML = cardHTML(top, isSel ? 'selected' : '');
+      el.classList.remove('empty');
+    } else {
+      el.innerHTML = '';
+      el.classList.add('empty');
+    }
+  });
+
+  // Tableau
+  const tabEl = document.getElementById('tableau');
+  tabEl.innerHTML = '';
+  for (let col = 0; col < 7; col++) {
+    const colEl = document.createElement('div');
+    colEl.className = 'tableau-pile';
+    colEl.dataset.col = col;
+    const pile = tableau[col];
+    if (pile.length === 0) {
+      colEl.classList.add('empty');
+    } else {
+      pile.forEach((card, i) => {
+        const sel = selected && selected.source === `tableau:${col}` && i >= selected.index;
+        const cardEl = document.createElement('div');
+        cardEl.innerHTML = cardHTML(card, sel ? 'selected' : '');
+        const cardNode = cardEl.firstElementChild;
+        cardNode.style.top = (i * 26) + 'px';
+        cardNode.dataset.col = col;
+        cardNode.dataset.idx = i;
+        colEl.appendChild(cardNode);
+      });
+    }
+    tabEl.appendChild(colEl);
+  }
+
+  document.getElementById('score').textContent = score;
+  document.getElementById('moves').textContent = moves;
+  document.getElementById('passes').textContent = passes;
+
+  attachListeners();
+  checkWin();
+}
+
+function attachListeners() {
+  // Stock
+  document.getElementById('stock').onclick = drawFromStock;
+
+  // Waste
+  document.getElementById('waste').onclick = () => clickSource('waste', waste.length - 1);
+
+  // Foundations
+  document.querySelectorAll('.foundation').forEach(el => {
+    const idx = parseInt(el.dataset.idx);
+    el.onclick = () => clickSource(`foundation:${idx}`, foundations[idx].length - 1);
+  });
+
+  // Tableau - بطاقات
+  document.querySelectorAll('.tableau-pile').forEach(pileEl => {
+    const col = parseInt(pileEl.dataset.col);
+    if (tableau[col].length === 0) {
+      pileEl.onclick = () => clickSource(`tableau:${col}`, 0);
+    }
+    pileEl.querySelectorAll('.card').forEach(cardEl => {
+      const idx = parseInt(cardEl.dataset.idx);
+      cardEl.onclick = (e) => {
+        e.stopPropagation();
+        clickSource(`tableau:${col}`, idx);
+      };
+      cardEl.ondblclick = (e) => {
+        e.stopPropagation();
+        // محاولة نقل تلقائي للـ foundation
+        if (idx === tableau[col].length - 1 && tableau[col][idx].faceUp) {
+          if (tryMoveToFoundation(`tableau:${col}`, idx)) return;
+        }
+      };
+    });
+  });
+
+  // Waste double click → foundation
+  document.getElementById('waste').ondblclick = (e) => {
+    e.stopPropagation();
+    if (waste.length > 0) tryMoveToFoundation('waste', waste.length - 1);
+  };
+}
+
+function drawFromStock() {
+  saveHistory();
+  if (stock.length === 0) {
+    // إعادة الـ waste للستوك
+    if (waste.length === 0) return;
+    stock = waste.reverse();
+    stock.forEach(c => c.faceUp = false);
+    waste = [];
+    passes++;
+    score = Math.max(0, score - 20);
+  } else {
+    const card = stock.pop();
+    card.faceUp = true;
+    waste.push(card);
+  }
+  selected = null;
+  moves++;
+  render();
+}
+
+function clickSource(source, index) {
+  if (selected) {
+    // محاولة نقل
+    if (selected.source === source && selected.index === index) {
+      selected = null;
+      render();
+      return;
+    }
+    if (tryMove(selected, { source, index })) {
+      return;
+    }
+    // إعادة تحديد
+    if (canSelect(source, index)) {
+      selected = { source, index };
+      render();
+    } else {
+      selected = null;
+      render();
+    }
+    return;
+  }
+  // تحديد جديد
+  if (canSelect(source, index)) {
+    selected = { source, index };
+    render();
+  }
+}
+
+function canSelect(source, index) {
+  if (source === 'waste') return waste.length > 0;
+  if (source.startsWith('foundation:')) {
+    const i = parseInt(source.split(':')[1]);
+    return foundations[i].length > 0;
+  }
+  if (source.startsWith('tableau:')) {
+    const c = parseInt(source.split(':')[1]);
+    if (tableau[c].length === 0) return false;
+    return tableau[c][index] && tableau[c][index].faceUp;
+  }
+  return false;
+}
+
+function getCardsFromSelection(sel) {
+  if (sel.source === 'waste') return [waste[waste.length - 1]];
+  if (sel.source.startsWith('foundation:')) {
+    const i = parseInt(sel.source.split(':')[1]);
+    return [foundations[i][foundations[i].length - 1]];
+  }
+  if (sel.source.startsWith('tableau:')) {
+    const c = parseInt(sel.source.split(':')[1]);
+    return tableau[c].slice(sel.index);
+  }
+  return [];
+}
+
+function removeFromSource(sel, count) {
+  if (sel.source === 'waste') waste.pop();
+  else if (sel.source.startsWith('foundation:')) {
+    foundations[parseInt(sel.source.split(':')[1])].pop();
+  } else if (sel.source.startsWith('tableau:')) {
+    const c = parseInt(sel.source.split(':')[1]);
+    tableau[c].splice(sel.index, count);
+    // كشف الورقة الأخيرة
+    if (tableau[c].length > 0 && !tableau[c][tableau[c].length - 1].faceUp) {
+      tableau[c][tableau[c].length - 1].faceUp = true;
+      score += 5;
+    }
+  }
+}
+
+function canPlaceOnFoundation(card, foundationIdx) {
+  const target = SUITS[foundationIdx].symbol;
+  if (card.suit !== target) return false;
+  const f = foundations[foundationIdx];
+  if (f.length === 0) return card.rank === 'A';
+  return rankValue(card.rank) === rankValue(f[f.length - 1].rank) + 1;
+}
+
+function canPlaceOnTableau(card, col) {
+  const pile = tableau[col];
+  if (pile.length === 0) return card.rank === 'K';
+  const top = pile[pile.length - 1];
+  if (!top.faceUp) return false;
+  if (top.color === card.color) return false;
+  return rankValue(top.rank) === rankValue(card.rank) + 1;
+}
+
+function tryMove(from, to) {
+  const cards = getCardsFromSelection(from);
+  if (cards.length === 0) return false;
+  const first = cards[0];
+
+  if (to.source.startsWith('foundation:')) {
+    if (cards.length !== 1) return false;
+    const idx = parseInt(to.source.split(':')[1]);
+    if (canPlaceOnFoundation(first, idx)) {
+      saveHistory();
+      removeFromSource(from, 1);
+      foundations[idx].push(first);
+      score += 10;
+      moves++;
+      selected = null;
+      render();
+      return true;
+    }
+    return false;
+  }
+
+  if (to.source.startsWith('tableau:')) {
+    const c = parseInt(to.source.split(':')[1]);
+    if (canPlaceOnTableau(first, c)) {
+      saveHistory();
+      removeFromSource(from, cards.length);
+      for (const card of cards) tableau[c].push(card);
+      if (from.source === 'waste') score += 5;
+      moves++;
+      selected = null;
+      render();
+      return true;
+    }
+    return false;
+  }
+  return false;
+}
+
+function tryMoveToFoundation(source, index) {
+  const sel = { source, index };
+  const cards = getCardsFromSelection(sel);
+  if (cards.length !== 1) return false;
+  for (let i = 0; i < 4; i++) {
+    if (canPlaceOnFoundation(cards[0], i)) {
+      selected = sel;
+      return tryMove(sel, { source: `foundation:${i}`, index: 0 });
+    }
+  }
+  return false;
+}
+
+function checkWin() {
+  const total = foundations.reduce((s, f) => s + f.length, 0);
+  if (total === 52) {
+    clearInterval(timerInterval);
+    document.getElementById('message-stats').textContent =
+      `النقاط: ${score} • الحركات: ${moves} • الوقت: ${formatTime(Date.now() - startTime)}`;
+    document.getElementById('message').classList.add('show');
+    launchConfetti();
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#d4af37', '#f4d77a', '#c41e3a', '#1d7fbe', '#2a9d3e'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+function formatTime(ms) {
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+function updateTime() {
+  document.getElementById('time').textContent = formatTime(Date.now() - startTime);
+}
+
+function saveHistory() {
+  history.push({
+    stock: stock.map(c => ({...c})),
+    waste: waste.map(c => ({...c})),
+    foundations: foundations.map(f => f.map(c => ({...c}))),
+    tableau: tableau.map(t => t.map(c => ({...c}))),
+    moves, score, passes
+  });
+  if (history.length > 30) history.shift();
+}
+
+function undo() {
+  if (history.length === 0) return;
+  const h = history.pop();
+  stock = h.stock;
+  waste = h.waste;
+  foundations = h.foundations;
+  tableau = h.tableau;
+  moves = h.moves + 1;
+  score = Math.max(0, h.score - 5);
+  passes = h.passes;
+  selected = null;
+  render();
+}
+
+function hint() {
+  // ابحث عن أول حركة ممكنة للـ foundation
+  for (let c = 0; c < 7; c++) {
+    if (tableau[c].length > 0) {
+      const top = tableau[c][tableau[c].length - 1];
+      if (top.faceUp) {
+        for (let i = 0; i < 4; i++) {
+          if (canPlaceOnFoundation(top, i)) {
+            flashHint(`tableau:${c}`, tableau[c].length - 1);
+            return;
+          }
+        }
+      }
+    }
+  }
+  if (waste.length > 0) {
+    const top = waste[waste.length - 1];
+    for (let i = 0; i < 4; i++) {
+      if (canPlaceOnFoundation(top, i)) { flashHint('waste', waste.length - 1); return; }
+    }
+    for (let c = 0; c < 7; c++) {
+      if (canPlaceOnTableau(top, c)) { flashHint('waste', waste.length - 1); return; }
+    }
+  }
+  // tableau to tableau
+  for (let c = 0; c < 7; c++) {
+    for (let i = 0; i < tableau[c].length; i++) {
+      if (!tableau[c][i].faceUp) continue;
+      for (let d = 0; d < 7; d++) {
+        if (c === d) continue;
+        if (canPlaceOnTableau(tableau[c][i], d)) {
+          flashHint(`tableau:${c}`, i);
+          return;
+        }
+      }
+    }
+  }
+}
+
+function flashHint(source, index) {
+  selected = { source, index };
+  render();
+  setTimeout(() => { selected = null; render(); }, 1200);
+}
+
+function autoComplete() {
+  // نقل كل الورق المكشوف للـ foundation تلقائياً إذا ممكن
+  let changed = true;
+  let count = 0;
+  function step() {
+    if (count++ > 60) return;
+    let moved = false;
+    // waste
+    if (waste.length > 0) {
+      const top = waste[waste.length - 1];
+      for (let i = 0; i < 4; i++) {
+        if (canPlaceOnFoundation(top, i)) {
+          selected = { source: 'waste', index: waste.length - 1 };
+          tryMove(selected, { source: `foundation:${i}`, index: 0 });
+          moved = true;
+          break;
+        }
+      }
+    }
+    if (!moved) {
+      for (let c = 0; c < 7; c++) {
+        if (tableau[c].length === 0) continue;
+        const top = tableau[c][tableau[c].length - 1];
+        if (!top.faceUp) continue;
+        for (let i = 0; i < 4; i++) {
+          if (canPlaceOnFoundation(top, i)) {
+            selected = { source: `tableau:${c}`, index: tableau[c].length - 1 };
+            tryMove(selected, { source: `foundation:${i}`, index: 0 });
+            moved = true;
+            break;
+          }
+        }
+        if (moved) break;
+      }
+    }
+    if (moved) setTimeout(step, 200);
+  }
+  step();
+}
+
+document.getElementById('new-btn').onclick = () => {
+  document.getElementById('message').classList.remove('show');
+  newGame();
+};
+document.getElementById('undo-btn').onclick = undo;
+document.getElementById('hint-btn').onclick = hint;
+document.getElementById('auto-btn').onclick = autoComplete;
+
+newGame();
+</script>
+</body>
+</html>
